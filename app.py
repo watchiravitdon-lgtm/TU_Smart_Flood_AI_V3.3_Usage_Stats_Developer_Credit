@@ -38,7 +38,7 @@ st.header("1. เลือกจังหวัดและอัปเดตข
 province=st.selectbox("จังหวัดของพื้นที่ที่ต้องการวิเคราะห์ (77 จังหวัด)",list(PROVINCES.keys()),index=list(PROVINCES.keys()).index("ฉะเชิงเทรา"))
 # ดึงข้อมูลใหม่โดยอัตโนมัติเมื่อเลือกจังหวัดที่ต่างจากข้อมูลใน session
 # ปุ่มอัปเดตยังใช้สำหรับบังคับดึงข้อมูลล่าสุดของจังหวัดเดิมได้
-province_changed = st.session_state.get("province_data_province") != province and st.session_state.get("api_error_province") != province  # ไม่ยิงซ้ำอัตโนมัติถ้าเพิ่งล้มเหลว (กัน 429)
+province_changed = st.session_state.get("province_data_province") != province
 manual_refresh = st.button("🔄 อัปเดตข้อมูล ThaiWater + สภาพอากาศ", use_container_width=True)
 if province_changed or manual_refresh:
     try:
@@ -53,13 +53,11 @@ if province_changed or manual_refresh:
                 record_province(st.session_state.usage_session_id, province)
                 st.session_state.last_recorded_province = province
             st.session_state.api_error = None
-            st.session_state.pop("api_error_province", None)
             # ล้างผลเดิม เพื่อไม่ให้ผลของจังหวัดก่อนหน้าค้างอยู่
             for key in ("prediction", "model_prediction", "probabilities", "reasons", "prediction_province", "prediction_data_updated_at"):
                 st.session_state.pop(key, None)
     except Exception as e:
         st.session_state.api_error = str(e)
-        st.session_state.api_error_province = province
         # ป้องกันการนำข้อมูลของจังหวัดก่อนหน้ามาใช้วิเคราะห์
         if st.session_state.get("province_data_province") != province:
             st.session_state.pop("province_data", None)
