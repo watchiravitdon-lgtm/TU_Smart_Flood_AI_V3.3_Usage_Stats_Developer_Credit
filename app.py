@@ -13,8 +13,8 @@ from src.weather_api import PROVINCES, fetch_province_data, fetch_rain_map, fetc
 from src.usage_analytics import register_session, record_province, get_usage_stats
 import uuid
 
-st.set_page_config(page_title="TU Smart Flood AI V3", page_icon="🌊", layout="wide")
-st.title("🌊 TU Smart Flood AI")
+st.set_page_config(page_title="KKU Smart Flood AI V3", page_icon="🌊", layout="wide")
+st.title("🌊 KKU Smart Flood AI")
 st.subheader("ระบบ AI สำหรับประเมินความเสี่ยงน้ำท่วมจากข้อมูลฝน ระดับน้ำ และสถานีตรวจวัดจริง")
 st.info("V3 เชื่อมข้อมูล ThaiWater + Open-Meteo และแสดง Weather Forecast 7 วันตามจังหวัดที่เลือก พร้อม Real-time Water Safety Layer")
 
@@ -38,7 +38,7 @@ st.header("1. เลือกจังหวัดและอัปเดตข
 province=st.selectbox("จังหวัดของพื้นที่ที่ต้องการวิเคราะห์ (77 จังหวัด)",list(PROVINCES.keys()),index=list(PROVINCES.keys()).index("ฉะเชิงเทรา"))
 # ดึงข้อมูลใหม่โดยอัตโนมัติเมื่อเลือกจังหวัดที่ต่างจากข้อมูลใน session
 # ปุ่มอัปเดตยังใช้สำหรับบังคับดึงข้อมูลล่าสุดของจังหวัดเดิมได้
-province_changed = st.session_state.get("province_data_province") != province
+province_changed = st.session_state.get("province_data_province") != province and st.session_state.get("api_error_province") != province  # ไม่ยิงซ้ำอัตโนมัติถ้าเพิ่งล้มเหลว (กัน 429)
 manual_refresh = st.button("🔄 อัปเดตข้อมูล ThaiWater + สภาพอากาศ", use_container_width=True)
 if province_changed or manual_refresh:
     try:
@@ -53,11 +53,13 @@ if province_changed or manual_refresh:
                 record_province(st.session_state.usage_session_id, province)
                 st.session_state.last_recorded_province = province
             st.session_state.api_error = None
+            st.session_state.pop("api_error_province", None)
             # ล้างผลเดิม เพื่อไม่ให้ผลของจังหวัดก่อนหน้าค้างอยู่
             for key in ("prediction", "model_prediction", "probabilities", "reasons", "prediction_province", "prediction_data_updated_at"):
                 st.session_state.pop(key, None)
     except Exception as e:
         st.session_state.api_error = str(e)
+        st.session_state.api_error_province = province
         # ป้องกันการนำข้อมูลของจังหวัดก่อนหน้ามาใช้วิเคราะห์
         if st.session_state.get("province_data_province") != province:
             st.session_state.pop("province_data", None)
@@ -342,7 +344,7 @@ st.markdown(
     <div style="text-align:center; padding: 12px 0 6px 0; color: #6b7280; font-size: 0.9rem;">
       <strong>ผู้พัฒนา: นาย วชิรวิทย์ ดอนซุยแป</strong><br>
       โรงเรียนพุทธิรังสีพิบูล · จังหวัดฉะเชิงเทรา<br>
-      TU Smart Flood AI V3.3
+      KKU Smart Flood AI V3.3
     </div>
     """,
     unsafe_allow_html=True,

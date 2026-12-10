@@ -1,4 +1,4 @@
-# TU Smart Flood AI — V3.1
+# KKU Smart Flood AI — V3.1
 
 โปรเจกต์ต้นแบบสำหรับ Portfolio: ระบบ AI ประเมินความเสี่ยงน้ำท่วมจากข้อมูลฝน ระดับน้ำ และสถานีตรวจวัดจริง
 
@@ -62,3 +62,5 @@ API ของ ThaiWater เป็นบริการสาธารณะท�
 - แก้ `TypeError` ตอน `joblib.load` (`sklearn.tree._tree.Tree.__cinit__`) ซึ่งเกิดจากไฟล์ `flood_model.pkl` ถูกสร้างจาก scikit-learn/numpy คนละเวอร์ชันกับสภาพแวดล้อมที่ deploy
 - เพิ่ม `src/model_loader.py`: ถ้าโหลดโมเดลเดิมไม่ได้หรือเวอร์ชันไม่ตรง จะเทรนใหม่จาก `data/flood_data.csv` อัตโนมัติ (Accuracy คำนวณจริงจาก test set)
 - `app.py` ใช้ `st.cache_resource` โหลดโมเดลครั้งเดียว
+
+- แก้ `429 Too Many Requests` จาก Open-Meteo: เรียก API ครั้งเดียวต่อจังหวัด (สภาพอากาศปัจจุบัน + พยากรณ์ 7 วัน), แคช 15 นาที, retry พร้อม backoff/Retry-After, ใช้ข้อมูลเก่า (ไม่เกิน 6 ชม.) เมื่อ API ติด limit และไม่ยิงซ้ำอัตโนมัติเมื่อเพิ่งล้มเหลว
