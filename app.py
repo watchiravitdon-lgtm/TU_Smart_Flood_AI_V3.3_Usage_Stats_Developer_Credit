@@ -6,14 +6,15 @@ import folium
 from branca.element import Element
 from streamlit_folium import st_folium
 
+from src.model_loader import load_bundle
 from src.prediction import predict_risk, apply_realtime_safety_layer
 from src.data_analysis import load_data, feature_importance, create_feature_importance_chart
 from src.weather_api import PROVINCES, fetch_province_data, fetch_rain_map, fetch_weather_forecast_7days
 from src.usage_analytics import register_session, record_province, get_usage_stats
 import uuid
 
-st.set_page_config(page_title="TU Smart Flood AI V3", page_icon="🌊", layout="wide")
-st.title("🌊 TU Smart Flood AI")
+st.set_page_config(page_title="KKU Smart Flood AI V3", page_icon="🌊", layout="wide")
+st.title("🌊 KKU Smart Flood AI")
 st.subheader("ระบบ AI สำหรับประเมินความเสี่ยงน้ำท่วมจากข้อมูลฝน ระดับน้ำ และสถานีตรวจวัดจริง")
 st.info("V3 เชื่อมข้อมูล ThaiWater + Open-Meteo และแสดง Weather Forecast 7 วันตามจังหวัดที่เลือก พร้อม Real-time Water Safety Layer")
 
@@ -26,8 +27,11 @@ if st.session_state.get("last_recorded_province") != st.session_state.get("provi
     pass
 
 
-if not Path("models/flood_model.pkl").exists(): st.error("ไม่พบโมเดล กรุณารัน generate_data.py และ train_model.py"); st.stop()
-bundle=joblib.load("models/flood_model.pkl"); df=load_data()
+@st.cache_resource(show_spinner="กำลังเตรียมโมเดล AI...")
+def get_bundle(): return load_bundle()
+try: bundle=get_bundle()
+except Exception as e: st.error(f"โหลด/เทรนโมเดลไม่สำเร็จ: {e}"); st.stop()
+df=load_data()
 if "history" not in st.session_state: st.session_state.history=[]
 
 st.header("1. เลือกจังหวัดและอัปเดตข้อมูล API")
@@ -338,7 +342,7 @@ st.markdown(
     <div style="text-align:center; padding: 12px 0 6px 0; color: #6b7280; font-size: 0.9rem;">
       <strong>ผู้พัฒนา: นาย วชิรวิทย์ ดอนซุยแป</strong><br>
       โรงเรียนพุทธิรังสีพิบูล · จังหวัดฉะเชิงเทรา<br>
-      TU Smart Flood AI V3.3
+      KKU Smart Flood AI V3.3
     </div>
     """,
     unsafe_allow_html=True,
