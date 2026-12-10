@@ -1,8 +1,11 @@
-import joblib
 import pandas as pd
+from src.model_loader import load_bundle
 
+_BUNDLE=None
 def load_model():
-    return joblib.load("models/flood_model.pkl")
+    global _BUNDLE
+    if _BUNDLE is None: _BUNDLE=load_bundle()
+    return _BUNDLE
 
 def predict_risk(data):
     bundle=load_model(); model=bundle["model"]; features=bundle["features"]

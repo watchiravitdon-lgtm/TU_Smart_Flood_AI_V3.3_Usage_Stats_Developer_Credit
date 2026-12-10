@@ -6,6 +6,7 @@ import folium
 from branca.element import Element
 from streamlit_folium import st_folium
 
+from src.model_loader import load_bundle
 from src.prediction import predict_risk, apply_realtime_safety_layer
 from src.data_analysis import load_data, feature_importance, create_feature_importance_chart
 from src.weather_api import PROVINCES, fetch_province_data, fetch_rain_map, fetch_weather_forecast_7days
@@ -26,8 +27,11 @@ if st.session_state.get("last_recorded_province") != st.session_state.get("provi
     pass
 
 
-if not Path("models/flood_model.pkl").exists(): st.error("ไม่พบโมเดล กรุณารัน generate_data.py และ train_model.py"); st.stop()
-bundle=joblib.load("models/flood_model.pkl"); df=load_data()
+@st.cache_resource(show_spinner="กำลังเตรียมโมเดล AI...")
+def get_bundle(): return load_bundle()
+try: bundle=get_bundle()
+except Exception as e: st.error(f"โหลด/เทรนโมเดลไม่สำเร็จ: {e}"); st.stop()
+df=load_data()
 if "history" not in st.session_state: st.session_state.history=[]
 
 st.header("1. เลือกจังหวัดและอัปเดตข้อมูล API")

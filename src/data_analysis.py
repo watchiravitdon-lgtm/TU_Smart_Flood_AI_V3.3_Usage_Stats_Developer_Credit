@@ -1,12 +1,12 @@
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
-import joblib
+from src.model_loader import load_bundle
 
 def load_data(): return pd.read_csv("data/flood_data.csv")
 
 def feature_importance():
-    b=joblib.load("models/flood_model.pkl"); m=b["model"]
+    b=load_bundle(); m=b["model"]
     return pd.DataFrame({"Feature":b["features"],"Importance":m.feature_importances_}).sort_values("Importance",ascending=False)
 
 def create_feature_importance_chart():
